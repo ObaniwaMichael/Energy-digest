@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy Daily — {{ date_long }}</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#14181f;--sub:#5b6573;--line:#e4e7ec;--accent:#0b6b4f;--accent2:#f2a900}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#161b22;--ink:#e8ecf1;--sub:#9aa5b3;--line:#262d37;--accent:#3ecf9b;--accent2:#f2b632}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 48px}
+header{background:linear-gradient(135deg,#073b2c,#0b6b4f);color:#fff;padding:36px 16px 28px;margin-bottom:24px}
+header .in{max-width:860px;margin:0 auto}header h1{margin:0 0 4px;font-size:30px}header p{margin:0;opacity:.85}
+.overview{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent2);border-radius:10px;padding:16px 18px;margin-bottom:20px}
+.ticker{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.tick{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.tick b{display:block;font-size:20px}.tick span{font-size:13px;color:var(--sub)}.up{color:#16a34a}.down{color:#dc2626}
+h2{font-size:20px;margin:32px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.hero img{width:100%;max-height:360px;object-fit:cover;display:block}
+.pad{padding:16px 18px}.hero h3{margin:0 0 6px;font-size:22px}
+.card{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.card img{width:132px;height:92px;object-fit:cover;border-radius:8px;flex:none}
+.card h3{margin:0 0 4px;font-size:17px;line-height:1.3}.card p{margin:0 0 6px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.meta{font-size:13px;color:var(--sub)}.why{font-size:14px;color:var(--sub);border-left:3px solid var(--accent);padding-left:10px;margin:8px 0}
+.tag{display:inline-block;background:var(--accent);color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;margin-right:6px}
+.arch a{display:inline-block;margin:0 10px 6px 0}
+footer{color:var(--sub);font-size:13px;margin-top:36px;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:560px){.card{flex-direction:column}.card img{width:100%;height:160px}}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>⚡ Energy Daily</h1><p>{{ date_long }} · Global energy news with an Africa lens</p></div></header>
+<div class="wrap">
+{% if report.overview %}<div class="overview"><strong>Today at a glance.</strong> {{ report.overview }}
+{% if report.africa_overview %}<br><br><strong>Africa:</strong> {{ report.africa_overview }}{% endif %}</div>{% endif %}
+
+{% if markets %}<div class="ticker">{% for m in markets %}
+<div class="tick"><span>{{ m.label }} ({{ m.unit }})</span><b>{{ m.price }}</b>
+<span class="{{ 'up' if m.change_pct >= 0 else 'down' }}">{{ '▲' if m.change_pct >= 0 else '▼' }} {{ m.change_pct }}%</span></div>{% endfor %}</div>{% endif %}
+
+<h2>Top stories</h2>
+{% for s in report.top_stories %}
+{% if loop.first %}
+<div class="hero">{% if s.image %}<img src="{{ s.image }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+<div class="pad"><h3><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.headline }}</a></h3>
+<p>{{ s.summary }}</p>{% if s.why_it_matters %}<div class="why"><b>Why it matters:</b> {{ s.why_it_matters }}</div>{% endif %}
+<div class="meta">Source: <a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.source }}</a></div></div></div>
+{% else %}
+<div class="card">{% if s.image %}<img src="{{ s.image }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+<div><h3><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.headline }}</a></h3><p>{{ s.summary }}</p>
+{% if s.why_it_matters %}<div class="why"><b>Why it matters:</b> {{ s.why_it_matters }}</div>{% endif %}
+<div class="meta">Source: <a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.source }}</a></div></div></div>
+{% endif %}{% endfor %}
+
+{% for cat, items in report.sections.items() %}
+<h2>{{ cat }}</h2>
+{% for s in items %}<div class="card">{% if s.image %}<img src="{{ s.image }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+<div><h3><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a></h3><p>{{ s.summary }}</p>
+<div class="meta">Source: <a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.source }}</a></div></div></div>{% endfor %}
+{% endfor %}
+
+{% if archive %}<h2>Previous editions</h2><div class="arch">{% for d in archive %}<a href="{{ d }}.html">{{ d }}</a>{% endfor %}</div>{% endif %}
+
+<footer>Summaries are AI-generated from the linked sources; always open the original article to verify. Images and headlines belong to their respective publishers.
+Sources today: {{ sources|join(', ') }}. Generated {{ generated }} UTC.</footer>
+</div></body></html>
